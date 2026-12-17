@@ -14,3 +14,204 @@ body {
 #root {
   min-height: 100vh;
 }
+
+.navbar {
+  height: 75px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: white;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.logo span,
+.hero h1 span {
+  color: #3978ed;
+}
+
+.nav-links {
+  display: flex;
+  gap: 30px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #536078;
+  font-size: 14px;
+}
+
+.status {
+  color: #16844a;
+  font-size: 13px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #20bd6b;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+
+.dashboard {
+  max-width: 1200px;
+  margin: auto;
+  padding: 55px 25px;
+}
+
+.hero {
+  margin-bottom: 40px;
+}
+
+.eyebrow {
+  color: #3978ed;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  margin-bottom: 15px;
+}
+
+.hero h1 {
+  font-size: 40px;
+  margin-bottom: 14px;
+}
+
+.hero > p:last-child {
+  color: #69758a;
+  line-height: 1.6;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  align-items: start;
+}
+
+.journey-form,
+.risk-card,
+.alternative-section {
+  background: white;
+  padding: 28px;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(30, 50, 90, 0.06);
+  margin-bottom: 22px;
+}
+
+.journey-form h2,
+.risk-card h2,
+.alternative-section h2 {
+  margin-bottom: 12px;
+}
+
+.journey-form > p,
+.risk-card > p,
+.alternative-section > p {
+  color: #718096;
+  font-size: 14px;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.journey-form label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin: 17px 0 8px;
+}
+
+.journey-form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce3ed;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+}
+
+.journey-form input:focus {
+  border-color: #3978ed;
+}
+
+.time-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.journey-form button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 14px;
+  background: #3978ed;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.journey-form button:hover {
+  background: #245fc9;
+}
+
+.risk-card h1 {
+  margin: 18px 0;
+  font-size: 30px;
+}
+
+.risk-card.low h1 {
+  color: #16844a;
+}
+
+.risk-card.medium h1 {
+  color: #d58b12;
+}
+
+.risk-card.high h1 {
+  color: #dc4242;
+}
+
+.train-item {
+  padding: 15px;
+  border: 1px solid #e4eaf2;
+  border-radius: 9px;
+  margin-top: 12px;
+}
+
+.train-item h3 {
+  font-size: 16px;
+  margin-bottom: 9px;
+}
+
+.train-item p {
+  color: #718096;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+@media (max-width: 750px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  .navbar {
+    padding: 0 20px;
+  }
+}
