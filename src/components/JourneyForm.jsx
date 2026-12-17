@@ -12,6 +12,8 @@ function JourneyForm({ onCheck }) {
       connectingTrain: formData.get("connectingTrain"),
       arrivalTime: formData.get("arrivalTime"),
       departureTime: formData.get("departureTime"),
+      expectedDelay: Number(formData.get("expectedDelay")),
+      transferTime: Number(formData.get("transferTime")),
     })
   }
 
@@ -43,6 +45,24 @@ function JourneyForm({ onCheck }) {
           <input name="departureTime" type="time" required />
         </div>
       </div>
+
+      <label>Expected Delay (minutes)</label>
+      <input
+        name="expectedDelay"
+        type="number"
+        min="0"
+        defaultValue="0"
+        required
+      />
+
+      <label>Minimum Station Transfer Time (minutes)</label>
+      <input
+        name="transferTime"
+        type="number"
+        min="0"
+        defaultValue="15"
+        required
+      />
 
       <button type="submit">Check Connection Risk</button>
     </form>
