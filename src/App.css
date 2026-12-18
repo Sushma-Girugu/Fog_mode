@@ -1,16 +1,667 @@
 
+/* Global Styles */
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  width: 100%;
+}
+
 body {
+  width: 100%;
+  min-width: 320px;
   font-family: Arial, sans-serif;
   background: #f4f7fb;
   color: #172033;
+  overflow-x: hidden;
 }
 
 #root {
+  width: 100%;
   min-height: 100vh;
+}
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Navigation */
+
+.navbar {
+  min-height: 75px;
+  width: 100%;
+  padding: 15px 8%;
+  background: #101d35;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: white;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  color: #64d5ff;
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.nav-links a:hover {
+  color: #64d5ff;
+}
+
+/* Hero Section */
+
+.hero {
+  min-height: 420px;
+  width: 100%;
+  padding: 70px 10%;
+  background: linear-gradient(120deg, #101d35, #174b70);
+  color: white;
+  display: flex;
+  align-items: center;
+}
+
+.hero-content {
+  max-width: 700px;
+}
+
+.hero h1 {
+  font-size: 46px;
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+.hero-content p {
+  color: #d0dbea;
+  line-height: 1.8;
+  max-width: 600px;
+  margin-bottom: 28px;
+}
+
+.hero-btn {
+  display: inline-block;
+  background: #1688d4;
+  color: white;
+  padding: 14px 24px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.hero-btn:hover {
+  background: #0872b8;
+}
+
+/* Common Section Headings */
+
+.search-section,
+.risk-section,
+.history-section,
+.dashboard-section {
+  width: 100%;
+  padding: 65px 10%;
+}
+
+.search-section > h2,
+.risk-section > h2,
+.history-section > h2,
+.dashboard-section > h2 {
+  text-align: center;
+  color: #172c4b;
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.search-section > p,
+.risk-section > p,
+.history-section > p,
+.dashboard-section > p {
+  text-align: center;
+  color: #718096;
+  margin-bottom: 30px;
+  line-height: 1.6;
+}
+
+/* Form Styles */
+
+.form-group {
+  width: 100%;
+  min-width: 0;
+}
+
+.form-group label {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: #172033;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #dce3ed;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+  background: white;
+  color: #172033;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #1688d4;
+  box-shadow: 0 0 5px rgba(22, 136, 212, 0.15);
+}
+
+/* Train Search */
+
+.search-section {
+  background: #f4f7fb;
+}
+
+.search-form {
+  max-width: 900px;
+  margin: auto;
+  padding: 30px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 25px rgba(20, 40, 70, 0.08);
+  display: flex;
+  align-items: end;
+  gap: 20px;
+}
+
+.search-btn {
+  padding: 14px 22px;
+  background: #1688d4;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.search-btn:hover,
+.calculate-btn:hover {
+  background: #0872b8;
+}
+
+.search-result {
+  max-width: 900px;
+  margin: 25px auto 0;
+  background: white;
+  padding: 25px;
+  border-left: 4px solid #1688d4;
+  border-radius: 8px;
+  line-height: 2;
+  box-shadow: 0 4px 15px rgba(20, 40, 70, 0.05);
+}
+
+/* Connection Risk Calculator */
+
+.risk-section {
+  background: #eaf1f8;
+}
+
+.risk-form {
+  width: 100%;
+  max-width: 900px;
+  margin: auto;
+  padding: 30px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 25px rgba(20, 40, 70, 0.08);
+}
+
+.risk-input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.calculate-btn {
+  width: 100%;
+  margin-top: 25px;
+  padding: 14px;
+  background: #1688d4;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.risk-result {
+  width: 100%;
+  max-width: 900px;
+  margin: 30px auto 0;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 5px 25px rgba(20, 40, 70, 0.08);
+  line-height: 2;
+}
+
+.result-label {
+  color: #1688d4;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.risk-result h2 {
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.safe-text {
+  color: #16a05a;
+}
+
+.warning-text {
+  color: #d18b17;
+}
+
+.danger-text {
+  color: #dc3545;
+}
+
+.time-result {
+  background: #edf5fc;
+  padding: 18px;
+  margin: 20px 0;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.time-result strong {
+  color: #1688d4;
+  font-size: 22px;
+}
+
+.calculation-details {
+  color: #536176;
+  font-size: 14px;
+  margin: 15px 0;
+}
+
+.risk-message {
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+.risk-result small {
+  display: block;
+  color: #718096;
+  line-height: 1.6;
+}
+
+/* Passenger Connection Alerts */
+
+.passenger-alert {
+  margin-top: 20px;
+  padding: 20px;
+  background: #f4f7fb;
+  border-radius: 10px;
+  border-left: 5px solid #1688d4;
+}
+
+.passenger-alert h3 {
+  margin-bottom: 10px;
+  color: #172c4b;
+}
+
+.passenger-alert p {
+  font-weight: bold;
+  line-height: 1.6;
+}
+
+/* Passenger Alert History */
+
+.history-section {
+  background: #f4f7fb;
+  text-align: center;
+}
+
+.history-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 30px auto 0;
+}
+
+.history-card {
+  width: 100%;
+  background: white;
+  padding: 25px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  text-align: left;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  border-left: 4px solid #1688d4;
+}
+
+.history-card h3 {
+  margin-bottom: 15px;
+  color: #1688d4;
+}
+
+.history-card p {
+  margin: 10px 0;
+  line-height: 1.6;
+  color: #536176;
+  overflow-wrap: anywhere;
+}
+
+.empty-history {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  color: #718096;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+/* Dashboard */
+
+.dashboard-section {
+  background: #eaf1f8;
+}
+
+.dashboard-container {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.dashboard-card {
+  min-width: 0;
+  background: white;
+  padding: 30px 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(20, 40, 70, 0.05);
+  transition: transform 0.3s;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-5px);
+}
+
+.card-icon {
+  font-size: 38px;
+  margin-bottom: 18px;
+}
+
+.dashboard-card h3 {
+  color: #172c4b;
+  margin-bottom: 12px;
+}
+
+.dashboard-card p {
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 15px;
+}
+
+.card-status {
+  display: inline-block;
+  color: #1688d4;
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.fog-card select {
+  width: 100%;
+  padding: 11px;
+  margin: 12px 0;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+}
+
+.fog-dashboard-info {
+  background: #edf5fc;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 10px 0;
+  text-align: left;
+}
+
+.fog-dashboard-info p {
+  font-size: 13px;
+  margin: 8px 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Footer */
+
+.footer {
+  width: 100%;
+  background: #101d35;
+  color: white;
+  text-align: center;
+  padding: 35px 15px;
+}
+
+.footer p {
+  color: #cbd5e1;
+  margin: 8px;
+  font-size: 13px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 900px) {
+  .navbar {
+    padding: 18px 5%;
+    flex-wrap: wrap;
+  }
+
+  .nav-links {
+    gap: 15px;
+  }
+
+  .dashboard-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search-form {
+    flex-wrap: wrap;
+  }
+
+  .search-form .form-group {
+    flex: 1 1 40%;
+  }
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 6%;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    font-size: 12px;
+  }
+
+  .hero {
+    padding: 55px 6%;
+    min-height: 350px;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+  }
+
+  .search-section,
+  .risk-section,
+  .history-section,
+  .dashboard-section {
+    padding: 45px 6%;
+  }
+
+  .search-section > h2,
+  .risk-section > h2,
+  .history-section > h2,
+  .dashboard-section > h2 {
+    font-size: 25px;
+  }
+
+  .search-form {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 22px;
+  }
+
+  .search-form .form-group {
+    width: 100%;
+  }
+
+  .risk-form {
+    padding: 22px;
+  }
+
+  .risk-input-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .dashboard-container {
+    grid-template-columns: 1fr;
+  }
+
+  .risk-result {
+    padding: 22px;
+  }
+
+  .time-result {
+    flex-direction: column;
+  }
+
+  .history-card {
+    padding: 20px;
+  }
+}
+
+/* Train Delay Monitoring */
+
+.train-delay-section {
+  width: 100%;
+  padding: 65px 10%;
+  background: #ffffff;
+}
+
+.train-delay-section h2 {
+  text-align: center;
+  font-size: 30px;
+  color: #172c4b;
+  margin-bottom: 12px;
+}
+
+.train-delay-section > p {
+  text-align: center;
+  color: #718096;
+  margin-bottom: 30px;
+}
+
+.train-delay-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.train-delay-card {
+  background: #f4f7fb;
+  padding: 25px;
+  border-radius: 12px;
+  border-left: 4px solid #1688d4;
+  box-shadow: 0 4px 15px rgba(20, 40, 70, 0.05);
+}
+
+.train-delay-card h3 {
+  color: #172c4b;
+  margin-bottom: 18px;
+}
+
+.train-delay-card p {
+  color: #536176;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.train-status {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.on-time {
+  color: #16834c;
+  background: #d9f7e6;
+}
+
+.delayed {
+  color: #b7791f;
+  background: #fff0cc;
+}
+
+.delay-note {
+  display: block;
+  text-align: center;
+  color: #718096;
+  margin-top: 25px;
+}
+
+@media (max-width: 768px) {
+  .train-delay-section {
+    padding: 50px 6%;
+  }
+
+  .train-delay-container {
+    grid-template-columns: 1fr;
+  }
 }
