@@ -1,6 +1,68 @@
 
 import { useState } from 'react'
+import {
+  TrainFront,
+  MapPin,
+  CloudFog,
+  Bell,
+  Clock,
+  AlertTriangle,
+  CheckCircle,
+  Search,
+  Activity
+} from 'lucide-react'
 import './App.css'
+
+const trains = [
+  {
+    number: '12727',
+    name: 'Godavari Express',
+    from: 'Hyderabad',
+    to: 'Visakhapatnam',
+    arrival: '06:00 PM',
+    delay: 10,
+    status: 'Slight Delay'
+  },
+  {
+    number: '12805',
+    name: 'Janmabhoomi Express',
+    from: 'Visakhapatnam',
+    to: 'Secunderabad',
+    arrival: '07:30 PM',
+    delay: 25,
+    status: 'Delayed'
+  },
+  {
+    number: '12740',
+    name: 'Garib Rath Express',
+    from: 'Visakhapatnam',
+    to: 'Secunderabad',
+    arrival: '08:15 PM',
+    delay: 0,
+    status: 'On Time'
+  }
+]
+
+const fogInformation = {
+  low: {
+    label: 'Low Fog',
+    visibility: '1000 - 2000 metres',
+    delay: 5,
+    recommendation: 'Low possibility of delays. Continue monitoring your journey.'
+  },
+  moderate: {
+    label: 'Moderate Fog',
+    visibility: '500 - 1000 metres',
+    delay: 15,
+    recommendation: 'Possible train delays. Check journey updates.'
+  },
+  dense: {
+    label: 'Dense Fog',
+    visibility: 'Below 500 metres',
+    delay: 30,
+    recommendation: 'High possibility of train delays. Allow extra connection time.'
+  }
+}
 
 function App() {
   const [trainNumber, setTrainNumber] = useState('12727')
@@ -8,141 +70,83 @@ function App() {
   const [connectingTrain, setConnectingTrain] = useState('12805')
   const [arrivalTime, setArrivalTime] = useState('10:30')
   const [departureTime, setDepartureTime] = useState('11:00')
-  const [delay, setDelay] = useState(0)
-  const [fogLevel, setFogLevel] = useState('low')
-  const [weatherFog, setWeatherFog] = useState('low')
+  const [delay, setDelay] = useState('0')
+  const [fogLevel, setFogLevel] = useState('moderate')
+  const [weatherFog, setWeatherFog] = useState('moderate')
   const [result, setResult] = useState(null)
-
-  // Passenger Alert History
+  const [searchResult, setSearchResult] = useState(null)
   const [alertHistory, setAlertHistory] = useState([])
-  // Sample Train Delay Data
-const trainDelayData = [
-  {
-    number: '12727',
-    name: 'Godavari Express',
-    route: 'Hyderabad to Visakhapatnam',
-    scheduled: '06:00 PM',
-    delay: 10,
-    status: 'Slight Delay'
-  },
-  {
-    number: '12805',
-    name: 'Janmabhoomi Express',
-    route: 'Visakhapatnam to Secunderabad',
-    scheduled: '07:30 PM',
-    delay: 25,
-    status: 'Delayed'
-  },
-  {
-    number: '12740',
-    name: 'Garib Rath Express',
-    route: 'Visakhapatnam to Secunderabad',
-    scheduled: '08:15 PM',
-    delay: 0,
-    status: 'On Time'
-  }
-]
-  const fogInformation = {
-    low: {
-      visibility: 'Above 1000 metres',
-      delay: '5 minutes',
-      recommendation: 'Normal monitoring. Travel carefully.'
-    },
-    moderate: {
-      visibility: '500 - 1000 metres',
-      delay: '15 minutes',
-      recommendation: 'Possible train delays. Check journey updates.'
-    },
-    dense: {
-      visibility: 'Below 500 metres',
-      delay: '30 minutes',
-      recommendation: 'High fog conditions. Check train status before travelling.'
-    }
-  }
 
-  function handleSearch(e) {
-    e.preventDefault()
+  const selectedFog = fogInformation[fogLevel]
+  const dashboardFog = fogInformation[weatherFog]
 
-    if (!trainNumber || !destination) {
+  const handleSearch = () => {
+    if (!trainNumber.trim() || !destination.trim()) {
       alert('Please enter train number and destination.')
       return
     }
 
-    setResult('search')
+    setSearchResult({
+      trainNumber: trainNumber.trim(),
+      destination: destination.trim()
+    })
   }
 
-  function calculateRisk(e) {
-    e.preventDefault()
-
-    if (!connectingTrain || !arrivalTime || !departureTime) {
-      alert('Please fill in all connection details.')
+  const calculateRisk = () => {
+    if (!arrivalTime || !departureTime) {
+      alert('Please enter arrival and departure times.')
       return
     }
 
-    const arrival = arrivalTime.split(':').map(Number)
-    const departure = departureTime.split(':').map(Number)
+    const [arrivalHour, arrivalMinute] = arrivalTime.split(':').map(Number)
+    const [departureHour, departureMinute] = departureTime.split(':').map(Number)
 
-    const arrivalMinutes = arrival[0] * 60 + arrival[1]
-    const departureMinutes = departure[0] * 60 + departure[1]
+    let arrival = arrivalHour * 60 + arrivalMinute
+    let departure = departureHour * 60 + departureMinute
 
-    const fogDelay = {
-      low: 5,
-      moderate: 15,
-      dense: 30
-    }[fogLevel]
-
-    const totalDelay = Number(delay) + fogDelay
-
-    let availableMinutes =
-      departureMinutes - (arrivalMinutes + totalDelay)
-
-    // Handle a connecting train scheduled after midnight
-    if (availableMinutes < -720) {
-      availableMinutes += 1440
+    if (departure < arrival) {
+      departure += 24 * 60
     }
+
+    const availableMinutes = departure - arrival
+    const existingDelay = Math.max(0, Number(delay) || 0)
+    const fogDelay = selectedFog.delay
+    const totalDelay = existingDelay + fogDelay
+    const remainingMinutes = availableMinutes - totalDelay
 
     let risk
     let message
 
-    if (availableMinutes < 0) {
+    if (remainingMinutes < 0) {
       risk = 'MISSED CONNECTION'
-      message = 'Your first train may arrive after the connecting train departs.'
-    } else if (availableMinutes < 15) {
+      message = 'The estimated delay exceeds your available connection time.'
+    } else if (remainingMinutes <= 10) {
       risk = 'HIGH RISK'
       message = 'Very little connection time is available. Be prepared.'
-    } else if (availableMinutes < 30) {
+    } else if (remainingMinutes <= 30) {
       risk = 'MODERATE RISK'
       message = 'Your connection is possible, but delays may affect your journey.'
     } else {
       risk = 'SAFE'
-      message = 'You have sufficient time to catch your connecting train.'
+      message = 'You have sufficient time for your connecting train.'
     }
 
-    // Create new calculation result
-    const newResult = {
+    const calculation = {
       risk,
-      message,
-      availableMinutes,
+      availableMinutes: remainingMinutes,
+      totalDelay,
       arrivalTime,
       departureTime,
-      delay: Number(delay),
-      fogLevel,
+      existingDelay,
+      fog: selectedFog.label,
       fogDelay,
-      totalDelay,
+      message,
       connectingTrain,
       date: new Date().toLocaleString()
     }
 
-    setResult(newResult)
-
-    // Add latest calculation to alert history
-    setAlertHistory((previous) => [newResult, ...previous])
-  }
-
-  function getRiskClass(risk) {
-    if (risk === 'SAFE') return 'safe-text'
-    if (risk === 'MODERATE RISK') return 'warning-text'
-    return 'danger-text'
+    setResult(calculation)
+    setAlertHistory(previous => [calculation, ...previous])
   }
 
   return (
@@ -150,7 +154,11 @@ const trainDelayData = [
 
       {/* Navigation */}
       <nav className="navbar">
-        <div className="logo">🚆 Fog Mode</div>
+        <div className="logo">
+          <TrainFront size={25} />
+          <span>Fog Mode</span>
+        </div>
+
         <div className="nav-links">
           <a href="#home">Home</a>
           <a href="#search">Train Search</a>
@@ -161,140 +169,141 @@ const trainDelayData = [
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="hero" id="home">
+      {/* Hero */}
+      <header id="home" className="hero">
         <div className="hero-content">
           <h1>Smart Train Connection Alert System</h1>
           <p>
-            Monitor fog conditions, estimate train delays,
-            and calculate the risk of missing connecting trains.
+            Monitor fog conditions, estimate train delays, and calculate
+            the risk of missing connecting trains.
           </p>
-          <a href="#calculator" className="hero-btn">
+          <a href="#calculator" className="hero-button">
             Calculate Connection Risk
           </a>
         </div>
-      </section>
+      </header>
 
-      {/* Train Search */}
-      <section className="search-section" id="search">
-        <h2>Train Search</h2>
-        <p>Enter your journey details.</p>
+      <main className="container">
 
-        <form className="search-form" onSubmit={handleSearch}>
-          <div className="form-group">
-            <label>Train Number</label>
-            <input
-              type="text"
-              value={trainNumber}
-              onChange={(e) => setTrainNumber(e.target.value)}
-              placeholder="Enter train number"
-              required
-            />
-          </div>
+        {/* Train Search */}
+        <section id="search" className="section">
+          <h2>Train Search</h2>
+          <p className="section-description">
+            Enter your journey details.
+          </p>
 
-          <div className="form-group">
-            <label>Destination</label>
-            <input
-              type="text"
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
-              placeholder="Enter destination"
-              required
-            />
-          </div>
-
-          <button type="submit" className="search-btn">
-            Search Train
-          </button>
-        </form>
-
-        {result === 'search' && (
-          <div className="search-result">
-            <h3>Train Search Details</h3>
-            <p><strong>Train:</strong> {trainNumber}</p>
-            <p><strong>Destination:</strong> {destination}</p>
-            <p>This is sample search information, not live train data.</p>
-          </div>
-        )}
-      </section>
-
-      {/* Connection Risk Calculator */}
-      <section className="risk-section" id="calculator">
-        <h2>Connection Risk Calculator</h2>
-        <p>Calculate whether you can catch your connecting train.</p>
-
-        <form className="risk-form" onSubmit={calculateRisk}>
-          <div className="risk-input-grid">
+          <div className="form-card">
+            <div className="form-group">
+              <label className="icon-label">
+                <TrainFront size={22} />
+                <span>Train Number</span>
+              </label>
+              <input
+                type="text"
+                value={trainNumber}
+                onChange={e => setTrainNumber(e.target.value)}
+                placeholder="Enter train number"
+              />
+            </div>
 
             <div className="form-group">
-  <label>Select First Train</label>
+              <label className="icon-label">
+                <MapPin size={22} />
+                <span>Destination</span>
+              </label>
+              <input
+                type="text"
+                value={destination}
+                onChange={e => setDestination(e.target.value)}
+                placeholder="Enter destination"
+              />
+            </div>
 
-  <select
-    value={trainNumber}
-    onChange={(e) => {
-      const selectedTrain = trainDelayData.find(
-        (train) => train.number === e.target.value
-      )
+            <button className="primary-button" onClick={handleSearch}>
+              <Search size={18} />
+              Search Train
+            </button>
 
-      if (selectedTrain) {
-        setTrainNumber(selectedTrain.number)
-        setDelay(selectedTrain.delay)
-      }
-    }}
-  >
-    {trainDelayData.map((train) => (
-      <option key={train.number} value={train.number}>
-        {train.number} - {train.name}
-      </option>
-    ))}
-  </select>
-</div>
+            {searchResult && (
+              <div className="search-result">
+                <h3>Train Search Details</h3>
+                <p><strong>Train:</strong> {searchResult.trainNumber}</p>
+                <p><strong>Destination:</strong> {searchResult.destination}</p>
+                <p className="sample-note">
+                  This is sample search information, not live train data.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Connection Risk Calculator */}
+        <section id="calculator" className="section">
+          <h2>Connection Risk Calculator</h2>
+          <p className="section-description">
+            Calculate whether you can catch your connecting train.
+          </p>
+
+          <div className="form-card">
+            <div className="form-group">
+              <label>Select First Train</label>
+              <select
+                value={trainNumber}
+                onChange={e => setTrainNumber(e.target.value)}
+              >
+                {trains.map(train => (
+                  <option key={train.number} value={train.number}>
+                    {train.number} - {train.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <div className="form-group">
               <label>Connecting Train Number</label>
               <input
                 type="text"
                 value={connectingTrain}
-                onChange={(e) => setConnectingTrain(e.target.value)}
-                placeholder="Enter connecting train"
-                required
+                onChange={e => setConnectingTrain(e.target.value)}
+                placeholder="Enter connecting train number"
               />
             </div>
 
+            <div className="form-row">
+              <div className="form-group">
+                <label>Scheduled Arrival Time</label>
+                <input
+                  type="time"
+                  value={arrivalTime}
+                  onChange={e => setArrivalTime(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Connecting Train Departure</label>
+                <input
+                  type="time"
+                  value={departureTime}
+                  onChange={e => setDepartureTime(e.target.value)}
+                />
+              </div>
+            </div>
+
             <div className="form-group">
-              <label>Scheduled Arrival Time</label>
+              <label>Expected Train Delay (minutes)</label>
               <input
-                type="time"
-                value={arrivalTime}
-                onChange={(e) => setArrivalTime(e.target.value)}
-                required
+                type="number"
+                min="0"
+                value={delay}
+                onChange={e => setDelay(e.target.value)}
               />
             </div>
-
-            <div className="form-group">
-              <label>Connecting Train Departure</label>
-              <input
-                type="time"
-                value={departureTime}
-                onChange={(e) => setDepartureTime(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="form-group">
-            <label>Expected Train Delay (minutes)</label>
-            <input
-              type="number"
-              value={delay}
-              readOnly
-            />
-          </div>
 
             <div className="form-group">
               <label>Fog Condition</label>
               <select
                 value={fogLevel}
-                onChange={(e) => setFogLevel(e.target.value)}
+                onChange={e => setFogLevel(e.target.value)}
               >
                 <option value="low">Low Fog</option>
                 <option value="moderate">Moderate Fog</option>
@@ -302,235 +311,197 @@ const trainDelayData = [
               </select>
             </div>
 
+            <button className="primary-button" onClick={calculateRisk}>
+              <Activity size={18} />
+              Calculate Risk
+            </button>
           </div>
 
-          <button type="submit" className="calculate-btn">
-            Calculate Risk
-          </button>
-        </form>
+          {result && (
+            <div className="result-card">
+              <h3>Connection Analysis</h3>
 
-        {/* Risk Result */}
-        {result && typeof result === 'object' && (
-          <div className="risk-result">
-            <span className="result-label">CONNECTION ANALYSIS</span>
-
-            <h2 className={getRiskClass(result.risk)}>
-              {result.risk}
-            </h2>
-
-            <div className="time-result">
-              <div>
-                <strong>{result.availableMinutes}</strong>
-                <p>Available connection minutes</p>
+              <div className={`risk-status ${result.risk.toLowerCase().replaceAll(' ', '-')}`}>
+                {result.risk}
               </div>
-              <div>
-                <strong>{result.totalDelay} min</strong>
-                <p>Total estimated delay</p>
+
+              <div className="result-stats">
+                <div>
+                  <strong>{result.availableMinutes}</strong>
+                  <span>Available connection minutes</span>
+                </div>
+                <div>
+                  <strong>{result.totalDelay} min</strong>
+                  <span>Total estimated delay</span>
+                </div>
               </div>
-            </div>
 
-            <div className="calculation-details">
-              <p><strong>Arrival:</strong> {result.arrivalTime}</p>
-              <p><strong>Departure:</strong> {result.departureTime}</p>
-              <p><strong>Existing train delay:</strong> {result.delay} minutes</p>
-              <p><strong>Fog condition:</strong> {result.fogLevel}</p>
-              <p><strong>Estimated fog delay:</strong> {result.fogDelay} minutes</p>
-              <p><strong>Total delay:</strong> {result.totalDelay} minutes</p>
-            </div>
-
-            <p className="risk-message">{result.message}</p>
-
-            {/* Passenger Connection Alert */}
-            <div className="passenger-alert">
-              <h3>🔔 Passenger Connection Alert</h3>
-
-              {result.risk === 'SAFE' && (
-                <p className="safe-text">
-                  Your connection is safe. You have enough time to board.
-                </p>
-              )}
-
-              {result.risk === 'MODERATE RISK' && (
-                <p className="warning-text">
-                  Caution! Keep track of your connecting train.
-                </p>
-              )}
-
-              {result.risk === 'HIGH RISK' && (
-                <p className="danger-text">
-                  Warning! Hurry to catch your connecting train.
-                </p>
-              )}
-
-              {result.risk === 'MISSED CONNECTION' && (
-                <p className="danger-text">
-                  Alert! You may miss your connecting train.
-                </p>
-              )}
-            </div>
-
-            <small>
-              Note: This calculation uses sample fog delay values.
-              It is not connected to live railway or weather data.
-            </small>
-          </div>
-        )}
-      </section>
-
-      {/* Passenger Alert History */}
-      <section className="history-section" id="history">
-        <h2>Passenger Alert History</h2>
-        <p>View your previous connection risk calculations.</p>
-
-        <div className="history-container">
-          {alertHistory.length === 0 ? (
-            <p className="empty-history">
-              No alerts yet. Calculate your connection risk to see alerts here.
-            </p>
-          ) : (
-            alertHistory.map((alert, index) => (
-              <div className="history-card" key={index}>
-                <h3>
-                  🚆 Connecting Train: {alert.connectingTrain}
-                </h3>
-
-                <p>
-                  <strong>Risk:</strong>{' '}
-                  <span className={getRiskClass(alert.risk)}>
-                    {alert.risk}
-                  </span>
-                </p>
-
-                <p>
-                  <strong>Available Time:</strong>{' '}
-                  {alert.availableMinutes} minutes
-                </p>
-
-                <p>
-                  <strong>Fog:</strong> {alert.fogLevel}
-                </p>
-
-                <p>
-                  <strong>Estimated Delay:</strong> {alert.totalDelay} minutes
-                </p>
-
-                <p>
-                  <strong>Date:</strong> {alert.date}
-                </p>
-
-                <p>{alert.message}</p>
+              <div className="result-details">
+                <p><strong>Arrival:</strong> {result.arrivalTime}</p>
+                <p><strong>Departure:</strong> {result.departureTime}</p>
+                <p><strong>Existing train delay:</strong> {result.existingDelay} minutes</p>
+                <p><strong>Fog condition:</strong> {result.fog.toLowerCase()}</p>
+                <p><strong>Estimated fog delay:</strong> {result.fogDelay} minutes</p>
+                <p><strong>Total delay:</strong> {result.totalDelay} minutes</p>
               </div>
-            ))
+
+              <p className="risk-message">{result.message}</p>
+
+              <div className="connection-alert">
+                <AlertTriangle size={22} />
+                <div>
+                  <h4>Passenger Connection Alert</h4>
+                  <p>
+                    {result.risk === 'SAFE'
+                      ? 'Good news! You have enough time for your connecting train.'
+                      : result.risk === 'MISSED CONNECTION'
+                        ? 'Warning! Your connection may be missed.'
+                        : 'Warning! Hurry to catch your connecting train.'}
+                  </p>
+                </div>
+              </div>
+
+              <p className="sample-note">
+                Note: This calculation uses sample fog delay values.
+                It is not connected to live railway or weather data.
+              </p>
+            </div>
           )}
-        </div>
-      </section>
+        </section>
 
-{/* Train Delay Monitoring */}
-<section className="train-delay-section" id="delays">
-  <h2>🚆 Train Delay Monitoring</h2>
-  <p>Check estimated train delays and running status.</p>
+        {/* Passenger Alert History */}
+        <section id="history" className="section">
+          <h2>Passenger Alert History</h2>
+          <p className="section-description">
+            View your previous connection risk calculations.
+          </p>
 
-  <div className="train-delay-container">
-    {trainDelayData.map((train) => (
-      <div className="train-delay-card" key={train.number}>
-        <h3>{train.name}</h3>
+          {alertHistory.length === 0 ? (
+            <div className="empty-state">
+              No alerts yet. Calculate your connection risk to see alert history.
+            </div>
+          ) : (
+            <div className="history-list">
+              {alertHistory.map((alert, index) => (
+                <div className="history-card" key={`${alert.date}-${index}`}>
+                  <h3>Connecting Train: {alert.connectingTrain}</h3>
+                  <p><strong>Risk:</strong> {alert.risk}</p>
+                  <p><strong>Available Time:</strong> {alert.availableMinutes} minutes</p>
+                  <p><strong>Fog:</strong> {alert.fog.toLowerCase()}</p>
+                  <p><strong>Estimated Delay:</strong> {alert.totalDelay} minutes</p>
+                  <p><strong>Date:</strong> {alert.date}</p>
+                  <p className="history-message">{alert.message}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
-        <p>
-          <strong>Train Number:</strong> {train.number}
-        </p>
+        {/* Train Delay Monitoring */}
+        <section id="delays" className="section">
+          <h2>Train Delay Monitoring</h2>
+          <p className="section-description">
+            Check estimated train delays and running status.
+          </p>
 
-        <p>
-          <strong>Route:</strong> {train.route}
-        </p>
+          <div className="train-grid">
+            {trains.map(train => (
+              <div className="train-card" key={train.number}>
+                <TrainFront size={32} className="card-icon" />
+                <h3>{train.name}</h3>
+                <p><strong>Train Number:</strong> {train.number}</p>
+                <p><strong>Route:</strong> {train.from} to {train.to}</p>
+                <p><strong>Scheduled Arrival:</strong> {train.arrival}</p>
+                <p><strong>Expected Delay:</strong> {train.delay} minutes</p>
+                <span className={`train-status ${train.status.toLowerCase().replaceAll(' ', '-')}`}>
+                  {train.status}
+                </span>
+              </div>
+            ))}
+          </div>
 
-        <p>
-          <strong>Scheduled Arrival:</strong> {train.scheduled}
-        </p>
+          <p className="sample-note">
+            Note: These are sample train records, not live railway information.
+          </p>
+        </section>
 
-        <p>
-          <strong>Expected Delay:</strong> {train.delay} minutes
-        </p>
+        {/* Live Monitoring Dashboard */}
+        <section id="dashboard" className="section">
+          <h2>Live Monitoring Dashboard</h2>
+          <p className="section-description">
+            Overview of the monitoring features.
+          </p>
 
-        <span
-          className={
-            train.delay === 0
-              ? 'train-status on-time'
-              : 'train-status delayed'
-          }
-        >
-          {train.status}
-        </span>
-      </div>
-    ))}
-  </div>
+          <div className="dashboard-grid">
 
-  <small className="delay-note">
-    Note: These are sample train records, not live railway information.
-  </small>
-</section>
+            {/* Fog Conditions */}
+            <div className="dashboard-card">
+              <CloudFog size={40} className="dashboard-icon" />
+              <h3>Fog Conditions</h3>
+              <p>Select sample fog conditions:</p>
 
-      {/* Dashboard */}
-      <section className="dashboard-section" id="dashboard">
-        <h2>Live Monitoring Dashboard</h2>
-        <p>Overview of the monitoring features.</p>
+              <div className="fog-options">
+                <button
+                  className={weatherFog === 'low' ? 'active' : ''}
+                  onClick={() => setWeatherFog('low')}
+                >
+                  Low Fog
+                </button>
+                <button
+                  className={weatherFog === 'moderate' ? 'active' : ''}
+                  onClick={() => setWeatherFog('moderate')}
+                >
+                  Moderate Fog
+                </button>
+                <button
+                  className={weatherFog === 'dense' ? 'active' : ''}
+                  onClick={() => setWeatherFog('dense')}
+                >
+                  Dense Fog
+                </button>
+              </div>
 
-        <div className="dashboard-container">
+              <p><strong>Visibility:</strong> {dashboardFog.visibility}</p>
+              <p><strong>Estimated Delay:</strong> {dashboardFog.delay} minutes</p>
+              <p><strong>Recommendation:</strong> {dashboardFog.recommendation}</p>
 
-          <div className="dashboard-card fog-card">
-            <div className="card-icon">🌫️</div>
-            <h3>Fog Conditions</h3>
-            <p>Select sample fog conditions:</p>
-
-            <select
-              value={weatherFog}
-              onChange={(e) => {
-                setWeatherFog(e.target.value)
-                setFogLevel(e.target.value)
-              }}
-            >
-              <option value="low">Low Fog</option>
-              <option value="moderate">Moderate Fog</option>
-              <option value="dense">Dense Fog</option>
-            </select>
-
-            <div className="fog-dashboard-info">
-              <p>
-                <strong>Visibility:</strong>{' '}
-                {fogInformation[weatherFog].visibility}
-              </p>
-              <p>
-                <strong>Estimated Delay:</strong>{' '}
-                {fogInformation[weatherFog].delay}
-              </p>
-              <p>
-                <strong>Recommendation:</strong>{' '}
-                {fogInformation[weatherFog].recommendation}
-              </p>
+              <span className="dashboard-tag">Sample Fog Monitoring</span>
             </div>
 
-            <span className="card-status">Sample Fog Monitoring</span>
-          </div>
+            {/* Train Delays */}
+            <div className="dashboard-card">
+              <TrainFront size={40} className="dashboard-icon" />
+              <h3>Train Delays</h3>
+              <p>Monitor estimated train delays and arrival times.</p>
+              <div className="dashboard-mini-list">
+                {trains.map(train => (
+                  <p key={train.number}>
+                    <strong>{train.number}</strong> – {train.delay} min delay
+                  </p>
+                ))}
+              </div>
+              <span className="dashboard-tag">Sample Delay Monitoring</span>
+            </div>
 
-          <div className="dashboard-card">
-            <div className="card-icon">🚆</div>
-            <h3>Train Delays</h3>
-            <p>
-              Monitor estimated train delays and arrival times.
-            </p>
-            <span className="card-status">Sample Delay Monitoring</span>
-          </div>
+            {/* Connection Alerts */}
+            <div className="dashboard-card">
+              <Bell size={40} className="dashboard-icon" />
+              <h3>Connection Alerts</h3>
+              <p>Identify risky connections and help passengers plan.</p>
+              <div className="dashboard-mini-list">
+                <p><strong>Total Alerts:</strong> {alertHistory.length}</p>
+                <p>
+                  <strong>Latest Risk:</strong>{' '}
+                  {alertHistory.length > 0 ? alertHistory[0].risk : 'No alerts'}
+                </p>
+              </div>
+              <span className="dashboard-tag">Risk Alert System</span>
+            </div>
 
-          <div className="dashboard-card">
-            <div className="card-icon">🔔</div>
-            <h3>Connection Alerts</h3>
-            <p>
-              Identify risky connections and help passengers plan.
-            </p>
-            <span className="card-status">Risk Alert System</span>
           </div>
+        </section>
 
-        </div>
-      </section>
+      </main>
 
       {/* Footer */}
       <footer className="footer">
