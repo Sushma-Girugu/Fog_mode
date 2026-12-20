@@ -1,0 +1,6 @@
+trainNumber,trainName,source,destination,scheduledTime,delayMinutes,fogLevel,visibility,status
+12727,Godavari Express,Hyderabad,Visakhapatnam,18:00,10,Low,1500,Slight Delay
+12805,Janmabhoomi Express,Visakhapatnam,Secunderabad,19:30,25,Moderate,800,Delayed
+12740,Garib Rath Express,Visakhapatnam,Secunderabad,20:15,0,Low,1800,On Time
+12728,Godavari Express,Visakhapatnam,Hyderabad,21:00,15,Moderate,700,Delayed
+12806,Janmabhoomi Express,Secunderabad,Visakhapatnam,22:00,30,Dense,300,Delayed
